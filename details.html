@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>GymFuel - Order Details</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Gym<span>Fuel</span></div>
+    </nav>
+    <header class="hero">
+        <h1>Order Details</h1>
+        <p>Tell us where to deliver your fuel</p>
+    </header>
+    <main class="container">
+        <div class="form-card">
+            <form action="/payment" method="POST">
+                <!-- Pass food items forward -->
+                {{HIDDEN_FOOD_ITEMS}}
+
+                <div class="section">
+                    <h3>Customer Details</h3>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="fullname" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="john@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="number" name="phone" placeholder="1234567890" required>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Delivery Details</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" name="quantity" min="1" value="1" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <textarea name="address" rows="3" placeholder="Enter your full address..." required></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Process to payment (Total: {{ESTIMATED_TOTAL}})</button>
+            </form>
+        </div>
+    </main>
+</body>
+</html>

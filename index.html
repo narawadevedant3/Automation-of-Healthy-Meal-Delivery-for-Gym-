@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GymFuel - Order Now</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Hide sections by default to create a tab-like experience */
+        #home, #order, #more, #contact {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Gym<span>Fuel</span></div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#order" class="active">Order</a>
+            <a href="#contact">Contact</a>
+            <a href="#more">More</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Healthy Gym Food Order</h1>
+        <p>Fuel Your Gains with Premium Nutrition</p>
+    </header>
+
+    <main class="container">
+        <!-- Home Section -->
+        <div class="form-card" id="home" style="margin-bottom: 40px;">
+            <div class="section">
+                <h3>Welcome to GymFuel Nutrition</h3>
+                <p>Your ultimate destination for premium, fitness-focused nutrition. We believe that what you put into your body is just as important as what you do in the gym.</p>
+                <div class="checkbox-grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: 20px;">
+                    <div class="item-info">
+                        <h4 style="color: #27ae60;">Our Mission</h4>
+                        <p>To empower every individual to reach their peak physical potential through clean, high-protein, and delicious meals prepared by expert nutritionists.</p>
+                    </div>
+                    <div class="item-info">
+                        <h4 style="color: #27ae60;">How It Works</h4>
+                        <ul style="text-align: left; margin-top: 10px; line-height: 1.6; list-style-type: none; padding: 0;">
+                            <li>✅ <strong>Step 1:</strong> Select your meal from our high-protein menu.</li>
+                            <li>✅ <strong>Step 2:</strong> Provide delivery details and quantity.</li>
+                            <li>✅ <strong>Step 3:</strong> Pay securely via UPI, Card, or COD.</li>
+                            <li>✅ <strong>Step 4:</strong> Receive your fuel and crush your goals!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card" id="order">
+            <form action="/details" method="POST">
+                <!-- Food Menu -->
+                <div class="section">
+                    <h3>Select Your Meal</h3>
+                    <div class="checkbox-grid">
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Chocolate Whey Shake">
+                            <img src="https://images.unsplash.com/photo-1577805947697-89e18249d767?w=400" alt="Chocolate Whey Shake">
+                            <div class="item-info">
+                                <span class="item-name">Chocolate Whey Shake</span>
+                                <span class="protein-tag">24g Protein</span>
+                            </div>
+                            <span class="price-tag">₹180</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Vanilla Protein Shake">
+                            <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400" alt="Vanilla Protein Shake">
+                            <div class="item-info">
+                                <span class="item-name">Vanilla Protein Shake</span>
+                                <span class="protein-tag">24g Protein</span>
+                            </div>
+                            <span class="price-tag">₹180</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Strawberry Casein">
+                            <img src="https://images.unsplash.com/photo-1550507992-eb63ffee0847?w=400" alt="Strawberry Casein">
+                            <div class="item-info">
+                                <span class="item-name">Strawberry Casein</span>
+                                <span class="protein-tag">26g Protein</span>
+                            </div>
+                            <span class="price-tag">₹200</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Berry Blast Smoothie">
+                            <img src="https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=400" alt="Berry Blast Smoothie">
+                            <div class="item-info">
+                                <span class="item-name">Berry Blast Smoothie</span>
+                                <span class="protein-tag">15g Protein</span>
+                            </div>
+                            <span class="price-tag">₹160</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Boiled Eggs (4)">
+                            <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?w=400" alt="Boiled Eggs">
+                            <div class="item-info">
+                                <span class="item-name">Boiled Eggs (4)</span>
+                                <span class="protein-tag">24g Protein</span>
+                            </div>
+                            <span class="price-tag">₹80</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Grilled Chicken Breast">
+                            <img src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=400" alt="Grilled Chicken Breast">
+                            <div class="item-info">
+                                <span class="item-name">Grilled Chicken Breast</span>
+                                <span class="protein-tag">31g Protein</span>
+                            </div>
+                            <span class="price-tag">₹250</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Grilled Salmon Steak">
+                            <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400" alt="Grilled Salmon Steak">
+                            <div class="item-info">
+                                <span class="item-name">Grilled Salmon Steak</span>
+                                <span class="protein-tag">25g Protein</span>
+                            </div>
+                            <span class="price-tag">₹450</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Turkey & Avocado Wrap">
+                            <img src="https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400" alt="Turkey & Avocado Wrap">
+                            <div class="item-info">
+                                <span class="item-name">Turkey & Avocado Wrap</span>
+                                <span class="protein-tag">22g Protein</span>
+                            </div>
+                            <span class="price-tag">₹220</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="High-Protein Oats">
+                            <img src="https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=400" alt="High-Protein Oats">
+                            <div class="item-info">
+                                <span class="item-name">High-Protein Oats</span>
+                                <span class="protein-tag">14g Protein</span>
+                            </div>
+                            <span class="price-tag">₹110</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Paneer Tikka Salad">
+                            <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400" alt="Paneer Tikka Salad">
+                            <div class="item-info">
+                                <span class="item-name">Paneer Tikka Salad</span>
+                                <span class="protein-tag">18g Protein</span>
+                            </div>
+                            <span class="price-tag">₹160</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Greek Yogurt Bowl">
+                            <img src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400" alt="Greek Yogurt Bowl">
+                            <div class="item-info">
+                                <span class="item-name">Greek Yogurt Bowl</span>
+                                <span class="protein-tag">15g Protein</span>
+                            </div>
+                            <span class="price-tag">₹140</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Banana & PB Smoothie">
+                            <img src="https://images.unsplash.com/photo-1526424382096-74a93e105682?w=400" alt="Banana & PB Smoothie">
+                            <div class="item-info">
+                                <span class="item-name">Banana & PB Smoothie</span>
+                                <span class="protein-tag">12g Protein</span>
+                            </div>
+                            <span class="price-tag">₹120</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Sweet Potato Fries">
+                            <img src="https://images.unsplash.com/photo-1598373182133-52452f7691ef?w=400" alt="Sweet Potato Fries">
+                            <div class="item-info">
+                                <span class="item-name">Sweet Potato Fries</span>
+                                <span class="protein-tag">3g Protein</span>
+                            </div>
+                            <span class="price-tag">₹90</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Quinoa Salad">
+                            <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400" alt="Quinoa Salad">
+                            <div class="item-info">
+                                <span class="item-name">Quinoa Salad</span>
+                                <span class="protein-tag">12g Protein</span>
+                            </div>
+                            <span class="price-tag">₹180</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Tuna Salad">
+                            <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400" alt="Tuna Salad">
+                            <div class="item-info">
+                                <span class="item-name">Tuna Salad</span>
+                                <span class="protein-tag">28g Protein</span>
+                            </div>
+                            <span class="price-tag">₹210</span>
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="food_items" value="Almond Milk Shake">
+                            <img src="https://images.unsplash.com/photo-1550507992-eb63ffee0847?w=400" alt="Almond Milk Shake">
+                            <div class="item-info">
+                                <span class="item-name">Almond Milk Shake</span>
+                                <span class="protein-tag">8g Protein</span>
+                            </div>
+                            <span class="price-tag">₹150</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Process to the next</button>
+            </form>
+        </div>
+
+        <!-- Details Section -->
+        <div class="form-card" id="more" style="margin-top: 40px; text-align: center;">
+            <div class="section">
+                <h3>Quality & Nutritional Standards</h3>
+                <p>We provide scientifically backed nutrition designed for athletes and fitness enthusiasts. Every meal is meticulously crafted to support your physical transformation.</p>
+                
+                <div style="margin: 25px 0; text-align: left; background: #fff; padding: 25px; border-radius: 12px; border: 1px solid #eee;">
+                    <h4 style="margin-bottom: 15px; color: #27ae60;">The GymFuel Difference:</h4>
+                    <ul style="line-height: 2.0;">
+                        <li><strong>High Protein Counts:</strong> Minimum 25g protein per main meal.</li>
+                        <li><strong>Premium Ingredients:</strong> Organic produce and hormone-free poultry.</li>
+                        <li><strong>Zero Junk:</strong> No refined sugars, no trans-fats, and no artificial flavors.</li>
+                        <li><strong>Eco-Conscious:</strong> 100% biodegradable and recyclable packaging.</li>
+                    </ul>
+                </div>
+
+                <div class="checkbox-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-top: 20px;">
+                    <div class="item-info"><strong>Clean Label</strong><p>No hidden preservatives</p></div>
+                    <div class="item-info"><strong>Macro Tracked</strong><p>Precise protein counts</p></div>
+                    <div class="item-info"><strong>Fast Delivery</strong><p>Within 45 minutes</p></div>
+                </div>
+
+                <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee;">
+                    <a href="/logout" style="background: #e74c3c; color: white; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600; display: inline-block; transition: 0.3s;">Logout from GymFuel</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Section -->
+        <div class="form-card" id="contact" style="margin-top: 40px;">
+            <div class="section">
+                <h3 style="text-align: center;">Get in Touch</h3>
+                <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 30px; text-align: center;">
+                    <div>
+                        <h4>📍 Location</h4>
+                        <p>123 Fitness Lane, Muscle City, MC 54321<br>(Near Central Power Gym)</p>
+                    </div>
+                    <div>
+                        <h4>📞 Support</h4>
+                        <p>Email: <strong>support@gymfuel.com</strong><br>Phone: <strong>+91 98765 43210</strong></p>
+                    </div>
+                    <div>
+                        <h4>⏰ Operating Hours</h4>
+                        <p>Mon - Sat: 6:00 AM - 10:00 PM<br>Sun: 8:00 AM - 4:00 PM</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 GymFuel Nutrition. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // Function to toggle visibility of sections
+        function showSection(id) {
+            const sections = ['home', 'order', 'more', 'contact'];
+            sections.forEach(s => {
+                const el = document.getElementById(s);
+                if (el) el.style.display = (s === id) ? 'block' : 'none';
+            });
+            
+            // Update the active link styling in the navbar
+            document.querySelectorAll('.nav-links a').forEach(l => {
+                l.classList.remove('active');
+                if (l.getAttribute('href') === '#' + id) {
+                    l.classList.add('active');
+                }
+            });
+        }
+
+        // Listen for changes to the URL hash (e.g., when clicking nav links)
+        window.addEventListener('hashchange', () => {
+            const id = window.location.hash.substring(1);
+            if (id) showSection(id);
+        });
+
+        // Initialize the page view on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const id = window.location.hash.substring(1) || 'order'; // Default to 'order'
+            showSection(id);
+        });
+    </script>
+</body>
+</html>

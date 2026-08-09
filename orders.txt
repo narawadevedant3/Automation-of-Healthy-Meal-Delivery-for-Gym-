@@ -1,0 +1,23 @@
+Name: omkar vikas khose | Email: omkarkhose2006@gmail.com | Phone: 08625822468 | Food: Boiled Eggs | Qty: 3 | Time: 06:00 | Address: singhad college 
+[2026-04-11 16:38] Name: vedant Narawade | Food: Chocolate Whey Shake, Grilled Chicken Breast | Qty: 1 | Total: ₹430 | Payment: UPI | Address: singhad college 
+[2026-04-11 18:39] Name: vedant Narawade | Food: Tuna Salad, Almond Milk Shake | Qty: 1 | Total: ₹360 | Payment: UPI | Address: singhad college 
+[2026-04-11 18:47] Name: vedant Narawade | Food: Chocolate Whey Shake, Paneer Tikka Salad | Qty: 1 | Total: ₹340 | Payment: COD | Address: singhad college 
+[2026-04-11 18:49] Name: vedant Narawade | Food: Chocolate Whey Shake, Grilled Chicken Breast | Qty: 1 | Total: ₹430 | Payment: COD | Address: singhad college 
+[2026-04-11 20:06] Name: vedant Narawade | Food: Chocolate Whey Shake | Qty: 1 | Total: ₹180 | Payment: COD | Address: singhad college 
+[2026-04-12 01:59] Name: vedant Narawade | Food: Chocolate Whey Shake, Boiled Eggs (4) | Qty: 1 | Total: ₹260 | Payment: COD | Address: singhad college 
+[2026-04-12 15:50] Name: vedant Narawade | Food: Chocolate Whey Shake, Boiled Eggs (4) | Qty: 1 | Total: ₹260 | Payment: COD | Address: sfhgfh
+[2026-04-13 15:42] Name: vedant Narawade | Food: Chocolate Whey Shake, Grilled Salmon Steak, Almond Milk Shake | Qty: 4 | Total: ₹3120 | Payment: UPI | Address: ;j ne
+[2026-04-13 15:42] Name: vedant Narawade | Food: Chocolate Whey Shake, Grilled Salmon Steak, Almond Milk Shake | Qty: 4 | Total: ₹3120 | Payment: UPI | Address: ;j ne
+[2026-04-13 15:43] Name: vedant Narawade | Food: Chocolate Whey Shake, Grilled Salmon Steak, Almond Milk Shake | Qty: 4 | Total: ₹3120 | Payment: UPI | Address: ;j ne
+[2026-04-13 15:52] Name: vedant Narawade | Food: Chocolate Whey Shake, Berry Blast Smoothie | Qty: 1 | Total: ₹340 | Payment: UPI | Address: vegpohiu
+[2026-04-13 15:59] Name: vedant Narawade | Food: Chocolate Whey Shake | Qty: 1 | Total: ₹180 | Payment: UPI | Address:  jhbkjhef 
+[2026-04-13 16:00] Name: vedant Narawadekj | Food: Chocolate Whey Shake | Qty: 1 | Total: ₹180 | Payment: UPI | Address: nn n 
+[2026-04-13 16:00] Name: vedant Narawadekj | Food: Chocolate Whey Shake | Qty: 1 | Total: ₹180 | Payment: UPI | Address: nn n 
+[2026-04-13 16:00] Name: vedant Narawadekj | Food: Chocolate Whey Shake | Qty: 1 | Total: ₹180 | Payment: UPI | Address: nn n 
+[2026-04-17 13:56] Name: vedant Narawadekj | Food: Chocolate Whey Shake | Qty: 1 | Total: ₹180 | Payment: UPI | Address: ,cvhgc
+[2026-04-17 13:56] Name: vedant Narawadekj | Food: Chocolate Whey Shake | Qty: 1 | Total: ₹180 | Payment: UPI | Address: ,cvhgc
+[2026-04-17 13:56] Name: vedant Narawadekj | Food: Chocolate Whey Shake | Qty: 1 | Total: ₹180 | Payment: UPI | Address: ,cvhgc
+[2026-04-17 14:48] Name: vedant Narawadekj | Food: Grilled Salmon Steak, Turkey & Avocado Wrap | Qty: 1 | Total: ₹670 | Payment: UPI | Address: ghy
+[2026-06-05 20:58] Name: vedafruth | Food: Chocolate Whey Shake, Grilled Chicken Breast | Qty: 2 | Total: ₹860 | Payment: UPI | Address: vs132435425xc
+[2026-06-05 20:58] Name: vedafruth | Food: Chocolate Whey Shake, Grilled Chicken Breast | Qty: 2 | Total: ₹860 | Payment: UPI | Address: vs132435425xc
+[2026-08-09 22:05] Name: DWFAE | Food: Sweet Potato Fries, Quinoa Salad | Qty: 1 | Total: ₹270 | Payment: UPI | Address: pune
