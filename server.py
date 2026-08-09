@@ -5,12 +5,17 @@ import os
 from datetime import datetime
 import smtplib
 from email.mime.text import MIMEText
+import sqlite3
+import hashlib
 
 PORT = 8000
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-ORDERS_FILE = os.path.join(BASE_DIR, "orders.txt")
-LOGINS_FILE = os.path.join(BASE_DIR, "logins.txt")
-USERS_FILE = os.path.join(BASE_DIR, "users.txt")
+
+# Database and Legacy Constants
+DATABASE_PATH = os.path.join(BASE_DIR, "instance", "sqlite.db")
+LEGACY_ORDERS_FILE = os.path.join(BASE_DIR, "orders.txt")
+LEGACY_LOGINS_FILE = os.path.join(BASE_DIR, "logins.txt")
+LEGACY_USERS_FILE = os.path.join(BASE_DIR, "users.txt")
 
 PRICES = {
     "Chocolate Whey Shake": 180,
@@ -31,6 +36,158 @@ PRICES = {
     "Almond Milk Shake": 150
 }
 
+def hash_password(password: str) -> str:
+    """Hashes the user's password using standard SHA-256."""
+    return hashlib.sha256(password.encode('utf-8')).hexdigest()
+
+def get_db_connection():
+    """Gets a connection to the SQLite database."""
+    conn = sqlite3.connect(DATABASE_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+def init_db():
+    """Initializes the database schema and performs legacy text data migrations."""
+    # Ensure the instance directory exists
+    os.makedirs(os.path.join(BASE_DIR, "instance"), exist_ok=True)
+    
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    # 1. Users Table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    
+    # 2. Orders Table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            email TEXT,
+            phone TEXT,
+            food_items TEXT,
+            quantity INTEGER DEFAULT 1,
+            total_price REAL DEFAULT 0.0,
+            payment_method TEXT,
+            address TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    
+    # 3. Logins Table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS logins (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL,
+            login_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    
+    conn.commit()
+    
+    # --- LEGACY DATA MIGRATION ---
+    
+    # 1. Migrate Users
+    if os.path.exists(LEGACY_USERS_FILE) and os.path.getsize(LEGACY_USERS_FILE) > 0:
+        print("Migrating legacy users from users.txt to SQLite...")
+        with open(LEGACY_USERS_FILE, 'r', encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if not line or ':' not in line:
+                    continue
+                parts = line.split(':', 1)
+                if len(parts) == 2:
+                    username, raw_password = parts[0].strip(), parts[1].strip()
+                    hashed = hash_password(raw_password)
+                    try:
+                        cursor.execute("INSERT OR IGNORE INTO users (username, password) VALUES (?, ?)", (username, hashed))
+                    except Exception as ex:
+                        print(f"Error migrating user '{username}': {ex}")
+        conn.commit()
+        try:
+            os.rename(LEGACY_USERS_FILE, LEGACY_USERS_FILE + ".bak")
+            print("Successfully migrated users.txt and renamed to users.txt.bak")
+        except Exception as e:
+            print(f"Error backing up users.txt: {e}")
+
+    # 2. Migrate Logins
+    if os.path.exists(LEGACY_LOGINS_FILE) and os.path.getsize(LEGACY_LOGINS_FILE) > 0:
+        print("Migrating legacy logins from logins.txt to SQLite...")
+        with open(LEGACY_LOGINS_FILE, 'r', encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                # Line format: "User: admin | Logged In: 2026-08-09 12:34:56"
+                try:
+                    parts = line.split(' | ')
+                    if len(parts) >= 2:
+                        u_part = parts[0].replace('User:', '').strip()
+                        time_part = parts[1].replace('Logged In:', '').strip()
+                        cursor.execute("INSERT INTO logins (username, login_time) VALUES (?, ?)", (u_part, time_part))
+                except Exception as ex:
+                    print(f"Error migrating login record '{line}': {ex}")
+        conn.commit()
+        try:
+            os.rename(LEGACY_LOGINS_FILE, LEGACY_LOGINS_FILE + ".bak")
+            print("Successfully migrated logins.txt and renamed to logins.txt.bak")
+        except Exception as e:
+            print(f"Error backing up logins.txt: {e}")
+
+    # 3. Migrate Orders
+    if os.path.exists(LEGACY_ORDERS_FILE) and os.path.getsize(LEGACY_ORDERS_FILE) > 0:
+        print("Migrating legacy orders from orders.txt to SQLite...")
+        with open(LEGACY_ORDERS_FILE, 'r', encoding='utf-8') as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                # Line format: "[2026-08-09 22:29] Name: John Doe | Food: Chocolate Whey Shake | Qty: 2 | Total: ₹360 | Payment: COD | Address: 123 Main St"
+                try:
+                    if not line.startswith('['):
+                        continue
+                    date_end = line.find(']')
+                    if date_end == -1:
+                        continue
+                    date_str = line[1:date_end].strip()
+                    rest = line[date_end+1:].strip()
+                    
+                    parts = rest.split(' | ')
+                    data = {}
+                    for part in parts:
+                        if ':' in part:
+                            k, v = part.split(':', 1)
+                            data[k.strip().lower()] = v.strip()
+                    
+                    name = data.get('name', '')
+                    food = data.get('food', '')
+                    qty = int(data.get('qty', '1'))
+                    total_str = data.get('total', '₹0').replace('₹', '').strip()
+                    total = float(total_str) if total_str else 0.0
+                    payment = data.get('payment', '')
+                    address = data.get('address', '')
+                    
+                    cursor.execute("""
+                        INSERT INTO orders (name, email, phone, food_items, quantity, total_price, payment_method, address, created_at)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (name, "", "", food, qty, total, payment, address, date_str))
+                except Exception as ex:
+                    print(f"Error migrating order record '{line}': {ex}")
+        conn.commit()
+        try:
+            os.rename(LEGACY_ORDERS_FILE, LEGACY_ORDERS_FILE + ".bak")
+            print("Successfully migrated orders.txt and renamed to orders.txt.bak")
+        except Exception as e:
+            print(f"Error backing up orders.txt: {e}")
+            
+    conn.close()
+
 def send_order_email(customer_email, customer_name, food_items, qty, total_price):
     """Sends a confirmation email to the user."""
     if not customer_email:
@@ -43,7 +200,7 @@ def send_order_email(customer_email, customer_name, food_items, qty, total_price
     subject = "Order Confirmed - GymFuel Nutrition"
     body = f"""
     Hello {customer_name},
-
+ 
     Thank you for ordering from us! Your fuel is being prepared.
 
     Order Summary:
@@ -66,20 +223,65 @@ def send_order_email(customer_email, customer_name, food_items, qty, total_price
 
 class GymFoodOrderHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
-        # Directly open login page on root access
+        # Directly serve pages from templates folder or static resources
         if self.path == '/' or self.path == '/login' or self.path == '/login.html':
-            self.path = 'login.html'
+            self.serve_template('login.html')
         elif self.path == '/register' or self.path == '/register.html':
-            self.path = 'register.html'
+            self.serve_template('register.html')
         elif self.path == '/menu' or self.path == '/index.html':
-            self.path = 'index.html'
+            self.serve_template('index.html')
         elif self.path == '/logout':
             self.send_response(303)
             self.send_header('Location', '/login')
             self.end_headers()
             return
+        elif self.path.startswith('/static/'):
+            # serve static files (style.css, assets like logo.png, etc)
+            self.serve_static(self.path[8:])
+        elif self.path == '/style.css':
+            # Fallback for standard style.css references
+            self.serve_static('style.css')
+        else:
+            self.send_error(404, "File not found")
+
+    def serve_template(self, filename):
+        filepath = os.path.join(BASE_DIR, "templates", filename)
+        if os.path.exists(filepath) and os.path.isfile(filepath):
+            with open(filepath, 'r', encoding='utf-8') as f:
+                content = f.read()
+            self.send_html_response(content)
+        else:
+            self.send_error(404, f"Template '{filename}' not found")
+
+    def serve_static(self, rel_path):
+        # Prevent directory traversal attacks
+        clean_path = os.path.normpath(rel_path).lstrip('\\/')
+        if clean_path.startswith('..'):
+            self.send_error(403, "Access Denied")
+            return
+        filepath = os.path.join(BASE_DIR, "static", clean_path)
+        if os.path.exists(filepath) and os.path.isfile(filepath):
+            # Determine content type based on extension
+            content_type = "application/octet-stream"
+            if filepath.endswith('.css'):
+                content_type = "text/css"
+            elif filepath.endswith('.js'):
+                content_type = "application/javascript"
+            elif filepath.endswith('.png'):
+                content_type = "image/png"
+            elif filepath.endswith('.jpg') or filepath.endswith('.jpeg'):
+                content_type = "image/jpeg"
+            elif filepath.endswith('.gif'):
+                content_type = "image/gif"
             
-        return super().do_GET()
+            self.send_response(200)
+            self.send_header('Content-type', content_type)
+            self.send_header('Content-Length', str(os.path.getsize(filepath)))
+            self.end_headers()
+            with open(filepath, 'rb') as f:
+                self.wfile.write(f.read())
+        else:
+            self.send_error(404, f"Static file '{rel_path}' not found")
 
     def send_html_response(self, html_content, status_code=200):
         encoded_content = html_content.encode('utf-8')
@@ -90,7 +292,7 @@ class GymFoodOrderHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(encoded_content)
 
     def handle_order_submission(self, parsed_data):
-        """Logic to process order, save to file, send email and return success HTML."""
+        """Logic to process order, save to SQLite, send email, and return success HTML."""
         name = parsed_data.get('fullname', [''])[0]
         email = parsed_data.get('email', [''])[0]
         phone = parsed_data.get('phone', [''])[0]
@@ -114,13 +316,20 @@ class GymFoodOrderHandler(http.server.SimpleHTTPRequestHandler):
 
         # Calculate Total
         total_price = sum(PRICES.get(item, 0) for item in food_items_list) * qty
-        
-        # Generate Order List HTML
         items_html = "".join([f"<li>{item}</li>" for item in food_items_list])
 
-        # Save to orders.txt
-        with open(ORDERS_FILE, "a", encoding='utf-8') as f:
-            f.write(f"[{datetime.now().strftime('%Y-%m-%d %H:%M')}] Name: {name} | Food: {food_items_str} | Qty: {qty} | Total: ₹{total_price} | Payment: {method} | Address: {address}\n")
+        # Save to SQLite orders table
+        try:
+            conn = get_db_connection()
+            cursor = conn.cursor()
+            cursor.execute("""
+                INSERT INTO orders (name, email, phone, food_items, quantity, total_price, payment_method, address)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (name, email, phone, food_items_str, qty, total_price, method, address))
+            conn.commit()
+            conn.close()
+        except Exception as db_err:
+            print(f"Database Error saving order: {db_err}")
 
         # Attempt to send email
         try:
@@ -170,7 +379,7 @@ class GymFoodOrderHandler(http.server.SimpleHTTPRequestHandler):
                 hidden_inputs = "".join([f'<input type="hidden" name="food_items" value="{item}">' for item in food_items])
                 item_total = sum(PRICES.get(item, 0) for item in food_items)
 
-                with open(os.path.join(BASE_DIR, "details.html"), "r", encoding='utf-8') as f:
+                with open(os.path.join(BASE_DIR, "templates", "details.html"), "r", encoding='utf-8') as f:
                     html = f.read()
                 
                 html = html.replace("{{HIDDEN_FOOD_ITEMS}}", hidden_inputs)
@@ -217,7 +426,7 @@ class GymFoodOrderHandler(http.server.SimpleHTTPRequestHandler):
                     for val in values:
                         hidden_inputs += f'<input type="hidden" name="{key}" value="{val}">'
                 
-                with open(os.path.join(BASE_DIR, "payment.html"), "r", encoding='utf-8') as f:
+                with open(os.path.join(BASE_DIR, "templates", "payment.html"), "r", encoding='utf-8') as f:
                     html = f.read()
                 html = html.replace("{{HIDDEN_ALL_DATA}}", hidden_inputs)
                 html = html.replace("{{ORDER_SUMMARY_HTML}}", summary_list)
@@ -227,8 +436,26 @@ class GymFoodOrderHandler(http.server.SimpleHTTPRequestHandler):
                 username = parsed_data.get('username', [''])[0]
                 password = parsed_data.get('password', [''])[0]
                 
-                with open(USERS_FILE, "a", encoding='utf-8') as f:
-                    f.write(f"{username}:{password}\n")
+                try:
+                    conn = get_db_connection()
+                    cursor = conn.cursor()
+                    
+                    # Verify user doesn't already exist
+                    cursor.execute("SELECT id FROM users WHERE username = ?", (username,))
+                    existing = cursor.fetchone()
+                    if existing:
+                        conn.close()
+                        self.send_html_response("<html><body><h1>Registration Failed</h1><p>Username already exists.</p><a href='/register'>Try Again</a></body></html>", status_code=400)
+                        return
+                    
+                    hashed_pw = hash_password(password)
+                    cursor.execute("INSERT INTO users (username, password) VALUES (?, ?)", (username, hashed_pw))
+                    conn.commit()
+                    conn.close()
+                except Exception as db_err:
+                    print(f"Registration DB Error: {db_err}")
+                    self.send_html_response(f"<html><body><h1>Registration Failed</h1><p>{str(db_err)}</p><a href='/register'>Try Again</a></body></html>", status_code=500)
+                    return
                 
                 self.send_response(303)
                 self.send_header('Location', '/login')
@@ -238,21 +465,24 @@ class GymFoodOrderHandler(http.server.SimpleHTTPRequestHandler):
                 username = parsed_data.get('username', ['Guest'])[0]
                 password = parsed_data.get('password', [''])[0]
                 
+                hashed_pw = hash_password(password)
+                
                 authenticated = False
-                if os.path.exists(USERS_FILE):
-                    with open(USERS_FILE, "r", encoding='utf-8') as f:
-                        for line in f:
-                            line = line.strip()
-                            if not line or ':' not in line:
-                                continue
-                            u, p = line.split(':', 1)
-                            if u == username and p == password:
-                                authenticated = True
-                                break
+                try:
+                    conn = get_db_connection()
+                    cursor = conn.cursor()
+                    cursor.execute("SELECT password FROM users WHERE username = ?", (username,))
+                    row = cursor.fetchone()
+                    if row and row['password'] == hashed_pw:
+                        authenticated = True
+                        # Insert log record
+                        cursor.execute("INSERT INTO logins (username) VALUES (?)", (username,))
+                        conn.commit()
+                    conn.close()
+                except Exception as db_err:
+                    print(f"Login DB Error: {db_err}")
                 
                 if authenticated:
-                    with open(LOGINS_FILE, "a", encoding='utf-8') as f:
-                        f.write(f"User: {username} | Logged In: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
                     self.send_response(303)
                     self.send_header('Location', '/menu')
                     self.end_headers()
@@ -270,16 +500,11 @@ class GymFoodOrderHandler(http.server.SimpleHTTPRequestHandler):
             print(f"Server Error: {e}")
 
 if __name__ == "__main__":
-    # Ensure orders.txt exists
-    if not os.path.exists(ORDERS_FILE):
-        open(ORDERS_FILE, "w").close()
-    if not os.path.exists(LOGINS_FILE):
-        open(LOGINS_FILE, "w").close()
-    if not os.path.exists(USERS_FILE):
-        open(USERS_FILE, "w").close()
-    
-    # Change the current working directory to the script's directory
+    # Ensure current working directory is scripts' directory
     os.chdir(BASE_DIR)
+    
+    # Initialize the database and run legacy migrations
+    init_db()
 
     with socketserver.TCPServer(("", PORT), GymFoodOrderHandler) as httpd:
         print(f"Server started at http://localhost:{PORT}")
